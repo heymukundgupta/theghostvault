@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>GhostVault — Coming Soon</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root {
+  --void:     #0A0A0F;
+  --tomb:     #13131F;
+  --mist:     #C8D8E8;
+  --phantom:  #F0F4F8;
+  --glow:     #7DFFD4;
+  --glow2:    #5BE8B8;
+  --fade:     #3A3A50;
+}
+
+html, body {
+  height: 100%;
+  background: var(--void);
+  color: var(--mist);
+  font-family: 'Inter', sans-serif;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+/* ── Canvas layer for floating particles ── */
+#particles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Main layout ── */
+.page {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ── Hero ── */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+  position: relative;
+}
+
+/* Ghost SVG wrapper */
+.ghost-wrap {
+  position: relative;
+  width: 200px;
+  height: 220px;
+  margin-bottom: 2.5rem;
+  animation: drift 6s ease-in-out infinite;
+}
+
+@keyframes drift {
+  0%,100% { transform: translateY(0px) rotate(-1deg); }
+  50%      { transform: translateY(-18px) rotate(1deg); }
+}
+
+.ghost-svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 24px rgba(125,255,212,0.35)) drop-shadow(0 0 60px rgba(125,255,212,0.12));
+}
+
+@keyframes ghostglow {
+  0%,100% { opacity: 0.35; }
+  50%      { opacity: 0.65; }
+}
+.ghost-glow { animation: ghostglow 3s ease-in-out infinite; }
+
+@keyframes blink {
+  0%,92%,100% { transform: scaleY(1); }
+  95%          { transform: scaleY(0.05); }
+}
+.ghost-eye { animation: blink 5s ease-in-out infinite; transform-origin: center; }
+.ghost-eye:last-child { animation-delay: 0.1s; }
+
+/* ── Wordmark ── */
+.wordmark {
+  font-family: 'Cinzel', serif;
+  font-weight: 900;
+  font-size: clamp(2.8rem, 8vw, 5.5rem);
+  letter-spacing: 0.08em;
+  line-height: 1;
+  color: var(--phantom);
+  text-shadow: 0 0 40px rgba(125,255,212,0.3), 0 0 80px rgba(125,255,212,0.1);
+  margin-bottom: 0.35rem;
+}
+
+.wordmark span {
+  color: var(--glow);
+  text-shadow: 0 0 30px rgba(125,255,212,0.8), 0 0 60px rgba(125,255,212,0.4);
+}
+
+.tagline {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(0.7rem, 2vw, 0.9rem);
+  font-weight: 400;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--fade);
+  margin-bottom: 2rem;
+}
+
+.hero-desc {
+  font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+  font-weight: 300;
+  line-height: 1.75;
+  color: rgba(200,216,232,0.7);
+  max-width: 520px;
+  margin-bottom: 3rem;
+}
+
+/* ── Countdown ── */
+.countdown-label {
+  font-family: 'Cinzel', serif;
+  font-size: 0.65rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--fade);
+  margin-bottom: 1rem;
+}
+
+.countdown {
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+}
+
+.count-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.count-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 500;
+  color: var(--phantom);
+  line-height: 1;
+  background: linear-gradient(180deg, var(--phantom) 0%, var(--mist) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  min-width: 2.5ch;
+  text-align: center;
+}
+
+.count-sep {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(2rem, 5vw, 3rem);
+  color: var(--glow);
+  opacity: 0.4;
+  line-height: 1;
+  align-self: flex-start;
+  margin-top: 0.1rem;
+}
+
+.count-lbl {
+  font-size: 0.6rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--fade);
+}
+
+/* ── Email form ── */
+.notify-form {
+  display: flex;
+  gap: 0;
+  max-width: 420px;
+  width: 100%;
+  margin-bottom: 1rem;
+}
+
+.notify-input {
+  flex: 1;
+  background: rgba(200,216,232,0.05);
+  border: 1px solid rgba(200,216,232,0.15);
+  border-right: none;
+  border-radius: 6px 0 0 6px;
+  padding: 0.8rem 1.1rem;
+  color: var(--phantom);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+.notify-input::placeholder { color: rgba(200,216,232,0.3); }
+.notify-input:focus {
+  border-color: rgba(125,255,212,0.4);
+  background: rgba(125,255,212,0.04);
+}
+.notify-input:focus-visible {
+  outline: 2px solid rgba(125,255,212,0.6);
+  outline-offset: 2px;
+}
+
+.notify-btn {
+  background: var(--glow);
+  border: none;
+  border-radius: 0 6px 6px 0;
+  padding: 0.8rem 1.4rem;
+  color: var(--void);
+  font-family: 'Cinzel', serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  white-space: nowrap;
+}
+.notify-btn:hover  { background: var(--glow2); }
+.notify-btn:active { transform: scale(0.98); }
+.notify-btn:focus-visible {
+  outline: 2px solid var(--phantom);
+  outline-offset: 2px;
+}
+
+.notify-note {
+  font-size: 0.72rem;
+  color: var(--fade);
+  letter-spacing: 0.05em;
+}
+
+/* ── Scroll cue ── */
+.scroll-cue {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--fade);
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  animation: floatcue 2.5s ease-in-out infinite;
+}
+@keyframes floatcue {
+  0%,100% { opacity: 0.4; transform: translateX(-50%) translateY(0); }
+  50%      { opacity: 0.8; transform: translateX(-50%) translateY(6px); }
+}
+.scroll-arrow {
+  width: 16px; height: 24px;
+  border: 1.5px solid currentColor;
+  border-radius: 8px;
+  position: relative;
+}
+.scroll-arrow::after {
+  content: '';
+  position: absolute;
+  top: 5px; left: 50%;
+  transform: translateX(-50%);
+  width: 3px; height: 6px;
+  background: currentColor;
+  border-radius: 2px;
+  animation: scrolldot 2.5s ease-in-out infinite;
+}
+@keyframes scrolldot {
+  0%   { opacity: 0; transform: translateX(-50%) translateY(0); }
+  50%  { opacity: 1; }
+  100% { opacity: 0; transform: translateX(-50%) translateY(8px); }
+}
+
+/* ── Divider ── */
+.divider {
+  width: 100%;
+  max-width: 680px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(200,216,232,0.12), transparent);
+  margin: 0 auto;
+}
+
+/* ── Features section ── */
+.features {
+  padding: 6rem 2rem;
+  max-width: 900px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.section-eyebrow {
+  font-family: 'Cinzel', serif;
+  font-size: 0.65rem;
+  letter-spacing: 0.45em;
+  text-transform: uppercase;
+  color: var(--glow);
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.section-title {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(1.6rem, 4vw, 2.5rem);
+  font-weight: 600;
+  color: var(--phantom);
+  text-align: center;
+  margin-bottom: 1rem;
+  line-height: 1.2;
+}
+
+.section-sub {
+  text-align: center;
+  color: rgba(200,216,232,0.5);
+  font-weight: 300;
+  font-size: 1rem;
+  max-width: 520px;
+  margin: 0 auto 4rem;
+  line-height: 1.7;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5px;
+  background: rgba(200,216,232,0.06);
+  border: 1px solid rgba(200,216,232,0.06);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.feature-card {
+  background: var(--tomb);
+  padding: 2rem;
+  position: relative;
+  transition: background 0.25s;
+  cursor: default;
+}
+.feature-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(125,255,212,0.04) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.feature-card:hover { background: #16162A; }
+.feature-card:hover::before { opacity: 1; }
+
+.feature-icon {
+  font-size: 1.8rem;
+  margin-bottom: 1rem;
+  display: block;
+  filter: grayscale(0.3);
+}
+
+.feature-title {
+  font-family: 'Cinzel', serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--phantom);
+  letter-spacing: 0.05em;
+  margin-bottom: 0.6rem;
+}
+
+.feature-body {
+  font-size: 0.875rem;
+  color: rgba(200,216,232,0.55);
+  line-height: 1.65;
+  font-weight: 300;
+}
+
+.feature-tag {
+  display: inline-block;
+  margin-top: 1rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  color: var(--glow);
+  background: rgba(125,255,212,0.08);
+  border: 1px solid rgba(125,255,212,0.2);
+  border-radius: 4px;
+  padding: 0.2rem 0.5rem;
+}
+
+/* ── Stack section ── */
+.stack-section {
+  padding: 4rem 2rem 6rem;
+  max-width: 680px;
+  width: 100%;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.stack-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-top: 2.5rem;
+}
+
+.stack-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  padding: 0.5rem 1rem;
+  border-radius: 100px;
+  border: 1px solid rgba(200,216,232,0.12);
+  color: rgba(200,216,232,0.6);
+  background: rgba(200,216,232,0.03);
+  letter-spacing: 0.05em;
+  transition: all 0.2s;
+}
+.stack-pill:hover {
+  border-color: rgba(125,255,212,0.4);
+  color: var(--glow);
+  background: rgba(125,255,212,0.06);
+}
+
+/* ── Footer ── */
+footer {
+  border-top: 1px solid rgba(200,216,232,0.06);
+  padding: 2.5rem 2rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--fade);
+  letter-spacing: 0.05em;
+  width: 100%;
+}
+footer strong {
+  font-family: 'Cinzel', serif;
+  color: rgba(200,216,232,0.4);
+}
+
+/* ── Fog overlay at section transitions ── */
+.fog-transition {
+  width: 100%;
+  height: 120px;
+  background: linear-gradient(to bottom, var(--void), transparent);
+  pointer-events: none;
+  position: relative;
+  z-index: 2;
+}
+.fog-transition.flip {
+  background: linear-gradient(to top, var(--void), transparent);
+}
+
+/* ── Notification success state ── */
+.notify-success {
+  display: none;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  color: var(--glow);
+  letter-spacing: 0.05em;
+  padding: 0.75rem 1.5rem;
+  border: 1px solid rgba(125,255,212,0.25);
+  border-radius: 6px;
+  background: rgba(125,255,212,0.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ghost-wrap, .ghost-glow, .ghost-eye, .scroll-cue, .scroll-arrow::after {
+    animation: none !important;
+  }
+}
+
+@media(max-width:480px) {
+  .countdown { gap: 0.8rem; }
+  .count-sep { display: none; }
+  .notify-form { flex-direction: column; }
+  .notify-input { border-right: 1px solid rgba(200,216,232,0.15); border-radius: 6px; }
+  .notify-btn   { border-radius: 6px; padding: 0.75rem; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<div class="page">
+
+  <!-- ── HERO ── -->
+  <section class="hero">
+
+    <!-- Ghost mascot -->
+    <div class="ghost-wrap">
+      <svg class="ghost-svg" viewBox="0 0 120 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse class="ghost-glow" cx="60" cy="68" rx="44" ry="52" fill="rgba(125,255,212,0.06)"/>
+        <path d="
+          M 16 65
+          C 16 35 35 14 60 14
+          C 85 14 104 35 104 65
+          L 104 110
+          C 104 110 95 100 88 108
+          C 81 116 74 106 67 110
+          C 60 114 53 104 46 108
+          C 39 112 32 102 26 108
+          L 16 110 Z
+        "
+        fill="rgba(240,244,248,0.07)"
+        stroke="rgba(200,216,232,0.18)"
+        stroke-width="1.5"
+        stroke-linejoin="round"
+        />
+        <ellipse cx="60" cy="62" rx="30" ry="34" fill="rgba(125,255,212,0.04)"/>
+        <g class="ghost-eye">
+          <ellipse cx="45" cy="60" rx="7" ry="8" fill="rgba(125,255,212,0.85)"/>
+          <ellipse cx="45" cy="60" rx="3.5" ry="4" fill="rgba(10,10,15,0.9)"/>
+          <ellipse cx="43" cy="58" rx="1.2" ry="1.2" fill="rgba(240,244,248,0.6)"/>
+        </g>
+        <g class="ghost-eye" style="animation-delay:0.12s">
+          <ellipse cx="75" cy="60" rx="7" ry="8" fill="rgba(125,255,212,0.85)"/>
+          <ellipse cx="75" cy="60" rx="3.5" ry="4" fill="rgba(10,10,15,0.9)"/>
+          <ellipse cx="73" cy="58" rx="1.2" ry="1.2" fill="rgba(240,244,248,0.6)"/>
+        </g>
+        <path d="M 50 78 Q 60 85 70 78" stroke="rgba(200,216,232,0.25)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <rect x="54" y="90" width="12" height="9" rx="2" fill="rgba(125,255,212,0.15)" stroke="rgba(125,255,212,0.3)" stroke-width="0.8"/>
+        <path d="M 57 90 L 57 87 Q 57 84 60 84 Q 63 84 63 87 L 63 90" stroke="rgba(125,255,212,0.3)" stroke-width="0.8" fill="none" stroke-linecap="round"/>
+        <circle cx="60" cy="95" r="1.2" fill="rgba(125,255,212,0.5)"/>
+      </svg>
+    </div>
+
+    <p class="tagline">Zero Knowledge · End-to-End Encrypted</p>
+    <h1 class="wordmark">Ghost<span>Vault</span></h1>
+    <p class="hero-desc">
+      Your photos and memories — stored on your own hardware, encrypted before they leave your device, invisible to everyone but you. No subscriptions. No surveillance. Just your data, haunting your own machines.
+    </p>
+
+    <p class="countdown-label">Materialising in</p>
+    <div class="countdown">
+      <div class="count-unit">
+        <span class="count-num" id="cd-days">00</span>
+        <span class="count-lbl">Days</span>
+      </div>
+      <span class="count-sep">:</span>
+      <div class="count-unit">
+        <span class="count-num" id="cd-hours">00</span>
+        <span class="count-lbl">Hours</span>
+      </div>
+      <span class="count-sep">:</span>
+      <div class="count-unit">
+        <span class="count-num" id="cd-mins">00</span>
+        <span class="count-lbl">Min</span>
+      </div>
+      <span class="count-sep">:</span>
+      <div class="count-unit">
+        <span class="count-num" id="cd-secs">00</span>
+        <span class="count-lbl">Sec</span>
+      </div>
+    </div>
+
+    <form class="notify-form" id="notify-form" onsubmit="return handleNotify(event)">
+      <input class="notify-input" id="email-input" type="email" placeholder="your@email.com" autocomplete="email" required/>
+      <button class="notify-btn" type="submit">Notify me</button>
+    </form>
+    <div class="notify-success" id="notify-success">👻 You're on the list. We'll haunt your inbox.</div>
+    <p class="notify-note" id="notify-note">No spam. Just one message when we launch.</p>
+
+    <div class="scroll-cue">
+      <div class="scroll-arrow"></div>
+      What's inside
+    </div>
+  </section>
+
+  <div class="divider"></div>
+  <div class="fog-transition"></div>
+
+  <!-- ── FEATURES ── -->
+  <section class="features">
+    <p class="section-eyebrow">What haunts your hard drive</p>
+    <h2 class="section-title">Everything iCloud has.<br/>Nothing Big Tech wants.</h2>
+    <p class="section-sub">GhostVault is a self-hosted media vault. Your old laptop becomes your cloud. Your files never exist anywhere you don't control.</p>
+
+    <div class="features-grid">
+
+      <div class="feature-card">
+        <span class="feature-icon" aria-hidden="true">🔐</span>
+        <div class="feature-title">Zero-Knowledge Encryption</div>
+        <div class="feature-body">Every file is encrypted on your device with AES-256-GCM before a single byte is transmitted. The server — even your own — never sees plaintext.</div>
+        <span class="feature-tag">AES-256-GCM</span>
+      </div>
+
+      <div class="feature-card">
+        <span class="feature-icon" aria-hidden="true">📡</span>
+        <div class="feature-title">Local Wi-Fi First</div>
+        <div class="feature-body">On your home network, syncing is direct — phone to machine, no relay, no cloud hop. Fast enough to back up a 4K video before breakfast.</div>
+        <span class="feature-tag">mDNS discovery</span>
+      </div>
+
+      <div class="feature-card">
+        <span class="feature-icon" aria-hidden="true">🌐</span>
+        <div class="feature-title">Remote Access Anywhere</div>
+        <div class="feature-body">Away from home? A blind relay server pipes your encrypted traffic through without ever decrypting it. The relay sees cipher bytes. Nothing else.</div>
+        <span class="feature-tag">Blind relay</span>
+      </div>
+
+      <div class="feature-card">
+        <span class="feature-icon" aria-hidden="true">🗄️</span>
+        <div class="feature-title">Your Hardware, Your Rules</div>
+        <div class="feature-body">Runs on any spare laptop, NAS, Raspberry Pi, or external drive you already own. No subscription. No vendor lock-in. No price hike emails.</div>
+        <span class="feature-tag">Self-hosted</span>
+      </div>
+
+      <div class="feature-card">
+        <span class="feature-icon" aria-hidden="true">👁️</span>
+        <div class="feature-title">Content Deduplication</div>
+        <div class="feature-body">SHA-256 hashing means the same photo taken twice only stores once. Your storage space is used for memories, not redundancy.</div>
+        <span class="feature-tag">SHA-256 dedup</span>
+      </div>
+
+      <div class="feature-card">
+        <span class="feature-icon" aria-hidden="true">🔑</span>
+        <div class="feature-title">Device Key Exchange</div>
+        <div class="feature-body">Devices authenticate to each other via X25519 Diffie-Hellman key exchange. Pair once with a code. After that, keys are held only on your devices.</div>
+        <span class="feature-tag">X25519</span>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="fog-transition flip"></div>
+  <div class="divider"></div>
+
+  <!-- ── STACK ── -->
+  <section class="stack-section">
+    <p class="section-eyebrow">Under the sheet</p>
+    <h2 class="section-title">Built on real foundations</h2>
+    <p class="section-sub" style="margin-bottom:0">No abstraction layers hiding the security model. Every component chosen for a reason.</p>
+    <div class="stack-pills">
+      <span class="stack-pill">C + libsodium</span>
+      <span class="stack-pill">AES-256-GCM</span>
+      <span class="stack-pill">X25519</span>
+      <span class="stack-pill">Argon2id</span>
+      <span class="stack-pill">Node.js</span>
+      <span class="stack-pill">WebSocket</span>
+      <span class="stack-pill">mDNS</span>
+      <span class="stack-pill">SQLite</span>
+      <span class="stack-pill">Java 21</span>
+      <span class="stack-pill">JNI</span>
+      <span class="stack-pill">Kotlin</span>
+      <span class="stack-pill">Swift</span>
+    </div>
+  </section>
+
+  <footer>
+    <strong>GhostVault</strong> &nbsp;·&nbsp; Your data. Your hardware. Your haunting. &nbsp;·&nbsp; © 2026
+  </footer>
+
+</div>
+
+<script>
+// ── Countdown ─────────────────────────────────────────────────────────────
+const LAUNCH = new Date('2026-10-31T00:00:00');  // Halloween launch
+
+function pad(n) { return String(n).padStart(2,'0'); }
+
+function tick() {
+  const diff = LAUNCH - Date.now();
+  if (diff <= 0) {
+    document.getElementById('cd-days').textContent  = '00';
+    document.getElementById('cd-hours').textContent = '00';
+    document.getElementById('cd-mins').textContent  = '00';
+    document.getElementById('cd-secs').textContent  = '00';
+    return;
+  }
+  const s = Math.floor(diff / 1000);
+  const d = Math.floor(s / 86400);
+  const h = Math.floor((s % 86400) / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sc = s % 60;
+  document.getElementById('cd-days').textContent  = pad(d);
+  document.getElementById('cd-hours').textContent = pad(h);
+  document.getElementById('cd-mins').textContent  = pad(m);
+  document.getElementById('cd-secs').textContent  = pad(sc);
+}
+tick();
+setInterval(tick, 1000);
+
+// ── Email notify ──────────────────────────────────────────────────────────
+function handleNotify(e) {
+  e.preventDefault();
+  const val = document.getElementById('email-input').value.trim();
+  if (!val || !val.includes('@')) return false;
+  document.getElementById('notify-form').style.display    = 'none';
+  document.getElementById('notify-note').style.display    = 'none';
+  document.getElementById('notify-success').style.display = 'block';
+  return false;
+}
+
+// ── Floating particles ────────────────────────────────────────────────────
+const canvas = document.getElementById('particles');
+const ctx    = canvas.getContext('2d');
+
+let W, H, particles = [];
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function resize() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+function makeParticle() {
+  return {
+    x: Math.random() * W,
+    y: Math.random() * H,
+    r: Math.random() * 1.5 + 0.3,
+    vx: (Math.random() - 0.5) * 0.18,
+    vy: -Math.random() * 0.25 - 0.05,
+    a: Math.random() * 0.35 + 0.05,
+    life: 0,
+    maxLife: 300 + Math.random() * 400,
+  };
+}
+
+let particleCount = reduceMotion ? 0 : 60;
+for (let i = 0; i < particleCount; i++) {
+  const p = makeParticle();
+  p.life = Math.random() * p.maxLife;
+  particles.push(p);
+}
+
+function drawParticles() {
+  ctx.clearRect(0, 0, W, H);
+  for (const p of particles) {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life++;
+    const progress = p.life / p.maxLife;
+    const fade = progress < 0.1 ? progress / 0.1 : progress > 0.8 ? (1 - progress) / 0.2 : 1;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(125,255,212,${p.a * fade})`;
+    ctx.fill();
+    if (p.life >= p.maxLife || p.y < -10) Object.assign(p, makeParticle(), { y: H + 5 });
+  }
+  if (particleCount > 0) requestAnimationFrame(drawParticles);
+}
+drawParticles();
+</script>
+</body>
+</html>
